@@ -314,14 +314,14 @@ fn expand_no_panic(mut function: ItemFn) -> TokenStream2 {
             }
         }
         let __guard = __NoPanic;
-        let __result = (move || #ret {
+        let __result = (#[inline] move || #ret {
             #move_self
             #(
                 #(#arg_attrs)*
                 let #arg_pat = #arg_val;
             )*
             #(#stmts)*
-        })();
+        },).0();
         ::core::mem::forget(__guard);
         __result
     });
