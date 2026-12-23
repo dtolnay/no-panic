@@ -126,13 +126,13 @@ fn expand_abort_on_panic(mut function: ItemFn) -> TokenStream2 {
     let stmts = function.block.stmts;
     *function.block = parse_quote!({
         let __guard = ::noexcept::__private::AbortOnDrop;
-        let __result = (move || #ret {
+        let __result = (#[inline] move || #ret {
             #move_self
             #(
                 let #arg_pat = #arg_val;
             )*
             #(#stmts)*
-        })();
+        },).0();
         ::core::mem::forget(__guard);
         __result
     });
